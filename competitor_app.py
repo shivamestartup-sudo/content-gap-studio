@@ -12,7 +12,6 @@ st.set_page_config(
     page_title="Competitor Page Comparison",
     page_icon="⚔️",
     layout="wide",
-    initial_sidebar_state="collapsed",
 )
 
 HEADERS = {
@@ -27,18 +26,17 @@ HEADERS = {
 HEADER_BG = "#0369a1"
 HEADER_SUB = "#f59e0b"
 ACCENT = "#0d9488"
-ACCENT_HOVER = "#0f766e"
 
 COL = {
-    "PASS": ("#059669", "#d1fae5", "#6ee7b7", "PASS"),
-    "WARN": ("#d97706", "#fef3c7", "#fcd34d", "WARN"),
-    "FAIL": ("#e11d48", "#ffe4e6", "#fda4af", "FAIL"),
+    "PASS": ("#059669", "#d1fae5"),
+    "WARN": ("#d97706", "#fef3c7"),
+    "FAIL": ("#e11d48", "#ffe4e6"),
 }
 
 STOP = set(
-    """a an and are as at be but by for from has have how i if in into is it its of on or our that the their
-them then there these they this to was we were what when where which who will with you your can do does not no so than
-too very more most also just about over under up out all any each other such per via get""".split()
+    "a an and are as at be but by for from has have how i if in into is it its of on or our that the their "
+    "them then there these they this to was we were what when where which who will with you your can do does not no so than "
+    "too very more most also just about over under up out all any each other such per via get".split()
 )
 GENERIC = {
     "conclusion", "related", "comments", "share", "menu", "contents", "navigation",
@@ -46,127 +44,9 @@ GENERIC = {
     "recent", "popular", "posts",
 }
 
-st.markdown(
-    f"""
-    <style>
-    .block-container {{
-        padding-top: 1.2rem;
-        padding-bottom: 2.5rem;
-        max-width: 1120px;
-    }}
-    .cmp-header {{
-        background-color: {HEADER_BG};
-        padding: 20px 26px 16px 26px;
-        border-radius: 10px 10px 0 0;
-        color: #ffffff;
-    }}
-    .cmp-header h1 {{
-        margin: 0;
-        font-size: 32px;
-        font-weight: 800;
-        color: #ffffff !important;
-        line-height: 1.2;
-    }}
-    .cmp-header p {{
-        margin: 6px 0 0 2px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #fef3c7 !important;
-    }}
-    .cmp-amber-bar {{
-        background-color: {HEADER_SUB};
-        height: 4px;
-        border-radius: 0 0 10px 10px;
-        margin-bottom: 16px;
-    }}
-    .cmp-card {{
-        background: var(--secondary-background-color, rgba(128,128,128,0.08));
-        border: 1px solid rgba(128,128,128,0.25);
-        border-radius: 10px;
-        padding: 14px 18px;
-        margin-bottom: 12px;
-    }}
-    .cmp-hero {{
-        background: var(--secondary-background-color, rgba(128,128,128,0.08));
-        border: 1px solid rgba(128,128,128,0.25);
-        border-left: 8px solid {HEADER_SUB};
-        border-radius: 10px;
-        padding: 18px 20px;
-        margin-bottom: 14px;
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        flex-wrap: wrap;
-    }}
-    .cmp-ring {{
-        width: 112px;
-        height: 112px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }}
-    .cmp-ring-inner {{
-        width: 88px;
-        height: 88px;
-        border-radius: 50%;
-        background: var(--background-color, #ffffff);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }}
-    .cmp-chip {{
-        display: inline-block;
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-        margin: 6px 8px 0 0;
-    }}
-    .cmp-list-item {{
-        font-size: 15px;
-        line-height: 1.55;
-        padding: 4px 0;
-        border-top: 1px solid rgba(128,128,128,0.14);
-    }}
-    .cmp-list-item:first-of-type {{
-        border-top: none;
-    }}
-    .cmp-badge {{
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 800;
-    }}
-    .cmp-fix {{
-        background: rgba(245, 158, 11, 0.14);
-        border-left: 3px solid {HEADER_SUB};
-        border-radius: 6px;
-        padding: 8px 12px;
-        margin-top: 6px;
-        font-size: 13px;
-    }}
-    div[data-testid="stButton"] > button[kind="primary"] {{
-        background-color: {ACCENT};
-        border: none;
-        color: #ffffff;
-        font-weight: 700;
-    }}
-    div[data-testid="stButton"] > button[kind="primary"]:hover {{
-        background-color: {ACCENT_HOVER};
-        color: #ffffff;
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 
 def clean(text):
-    return " ".join(text.split())
+    return " ".join((text or "").split())
 
 
 def short_site(url):
@@ -175,11 +55,11 @@ def short_site(url):
 
 
 def tokens(text):
-    return [w for w in re.findall(r"[a-z0-9][a-z0-9'-]+", text.lower()) if len(w) > 2 and w not in STOP]
+    return [w for w in re.findall(r"[a-z0-9][a-z0-9'-]+", (text or "").lower()) if len(w) > 2 and w not in STOP]
 
 
 def phrases(text, min_count):
-    words = re.findall(r"[a-z0-9][a-z0-9'-]*", text.lower())
+    words = re.findall(r"[a-z0-9][a-z0-9'-]*", (text or "").lower())
     c = Counter()
     for n in (2, 3):
         for i in range(len(words) - n + 1):
@@ -228,36 +108,42 @@ def fetch_profile(url):
 
     for sc in soup.find_all("script", type="application/ld+json"):
         try:
-            walk(json.loads(sc.string or sc.get_text() or ""))
-        except ValueError:
+            raw = sc.string or sc.get_text() or ""
+            if raw.strip():
+                walk(json.loads(raw))
+        except Exception:
             pass
+
     p["schema"] = types
-    p["video"] = bool(soup.find("video") or soup.find("iframe", src=re.compile("youtube|youtu\.be|vimeo", re.I)))
+    p["video"] = bool(soup.find("video") or soup.find("iframe", src=re.compile(r"youtube|youtu\.be|vimeo", re.I)))
     p["toc"] = bool(
-        soup.find(id=re.compile("toc|table-of-contents", re.I))
-        or soup.find(class_=re.compile("toc|table-of-contents", re.I))
+        soup.find(id=re.compile(r"toc|table-of-contents", re.I))
+        or soup.find(class_=re.compile(r"toc|table-of-contents", re.I))
     )
     heads = [clean(h.get_text(" ")) for h in soup.find_all(["h2", "h3"])]
     p["faq"] = "FAQPage" in types or any(re.search(r"\bfaq|frequently asked", h, re.I) for h in heads)
     p["author"] = bool(
         soup.find("meta", attrs={"name": "author"})
         or soup.find(attrs={"rel": "author"})
-        or soup.find(class_=re.compile("author|byline", re.I))
+        or soup.find(class_=re.compile(r"author|byline", re.I))
     )
     p["date"] = bool(
         soup.find("time", attrs={"datetime": True})
         or soup.find("meta", attrs={"property": "article:published_time"})
     )
+
     for t_ in soup(["script", "style", "noscript", "nav", "footer", "header", "aside", "form"]):
         t_.decompose()
+
     root = soup.find("main") or soup.find("article") or soup.body or soup
     p["h2"] = [clean(h.get_text(" ")) for h in root.find_all("h2")]
     p["h3"] = [clean(h.get_text(" ")) for h in root.find_all("h3")]
     imgs = root.find_all("img")
     p["images"] = len(imgs)
-    p["alt"] = sum(1 for i in imgs if i.get("alt", "").strip())
+    p["alt"] = sum(1 for i in imgs if (i.get("alt") or "").strip())
     p["tables"] = len(root.find_all("table"))
     p["lists"] = len(root.find_all(["ul", "ol"]))
+
     host = urlparse(final).netloc
     internal = external = 0
     for a in root.find_all("a", href=True):
@@ -274,7 +160,7 @@ def fetch_profile(url):
 
 
 def compare(you, comp, kw):
-    kw = kw.strip().lower()
+    kw = (kw or "").strip().lower()
     y, c = you, comp
     rows = []
     more = lambda n, word: f"{n} more {word}{'' if n == 1 else 's'}"
@@ -298,7 +184,7 @@ def compare(you, comp, kw):
 
     if kw:
         K = f'"{kw}"'
-        has = lambda text: kw in text.lower()
+        has = lambda text: kw in (text or "").lower()
         flag("Keyword in the title", has(y["title"]), has(c["title"]), 1,
              "Google reads the title first to understand what the page is about.",
              f"Put {K} in your page title, as close to the start as you can.", True)
@@ -420,20 +306,14 @@ def compare(you, comp, kw):
     if pct >= 80:
         verdict = f"Good news. Your page already matches the competitor on {pct}% of what matters."
     elif pct >= 50:
-        verdict = (
-            f"Your page matches the competitor on {pct}% of what matters. Fix the red items below, "
-            "starting from the top, to catch up."
-        )
+        verdict = f"Your page matches the competitor on {pct}% of what matters. Fix the items below to catch up."
     else:
-        verdict = (
-            f"Your page is behind. It matches the competitor on only {pct}% of what matters. "
-            "Start with the red items under High Impact."
-        )
+        verdict = f"Your page is behind. It matches the competitor on only {pct}% of what matters. Start with High Impact."
 
     F, W, P = COL["FAIL"], COL["WARN"], COL["PASS"]
     tiers = {
         1: ("HIGH IMPACT", "These affect your ranking the most. Fix these first.", F[0]),
-        2: ("MEDIUM IMPACT", "Worth doing after the high-impact items.", "#b45309"),
+        2: ("MEDIUM IMPACT", "Worth doing after the high-impact items.", W[0]),
         3: ("LOW IMPACT", "Small extras. Do these last.", "#64748b"),
     }
     sections = [
@@ -449,7 +329,7 @@ def compare(you, comp, kw):
         {
             "kind": "list", "title": "FIX THESE FIRST",
             "sub": "Your to-do list, most important first.",
-            "items": fixes, "accent": "#b45309", "plain": True,
+            "items": fixes, "accent": W[0], "plain": True,
         },
     ]
     for t_, (title, sub, accent) in tiers.items():
@@ -492,27 +372,27 @@ def report_text(you_url, comp_url, sections):
         if s["kind"] == "hero":
             lines += ["", f"MATCH SCORE: {s['pct']}%", s["text"]]
         elif s["kind"] == "list":
-            lines += ["", s["title"]] + [i if s.get("plain") else f"\u2022 {i}" for i in s["items"]]
+            lines += ["", s["title"]] + [i if s.get("plain") else f"- {i}" for i in s["items"]]
         else:
             lines += ["", f"{s['title']} - {s['sub']}"]
             for r in s["rows"]:
                 lines.append(
-                    f"\u2022 {r['label']}: you ({short_site(you_url)}) {r['you']} | "
+                    f"- {r['label']}: you ({short_site(you_url)}) {r['you']} | "
                     f"competitor ({short_site(comp_url)}) {r['comp']}{tag.get(r['verdict'], '')}"
                 )
                 if r["fix"]:
-                    lines.append(f"    What to do: {r['fix']}")
-    lines += ["", "Generated with Competitor Page Comparison by Shivam Digital Marketer"]
+                    lines.append(f"  What to do: {r['fix']}")
+    lines += ["", "Generated with Competitor Page Comparison"]
     return "\n".join(lines)
 
 
 st.markdown(
-    """
-    <div class="cmp-header">
-        <h1>Competitor Page Comparison</h1>
-        <p>See what the page that outranks you has, and you don't &bull; by Shivam Digital Marketer</p>
+    f"""
+    <div style="background:{HEADER_BG};padding:18px 24px;border-radius:10px 10px 0 0;">
+        <div style="color:#ffffff;font-size:28px;font-weight:800;line-height:1.2;">Competitor Page Comparison</div>
+        <div style="color:#fef3c7;font-size:13px;font-weight:600;margin-top:4px;">See what the page that outranks you has, and you don't</div>
     </div>
-    <div class="cmp-amber-bar"></div>
+    <div style="background:{HEADER_SUB};height:4px;border-radius:0 0 10px 10px;margin-bottom:16px;"></div>
     """,
     unsafe_allow_html=True,
 )
@@ -524,7 +404,7 @@ if "cmp_urls" not in st.session_state:
 if "only_gaps" not in st.session_state:
     st.session_state.only_gaps = False
 
-c_form, c_btns = st.columns([5, 1.3], vertical_alignment="top")
+c_form, c_btns = st.columns([5, 1.3])
 with c_form:
     you_in = st.text_input("Your page URL:", placeholder="https://yoursite.com/your-page")
     comp_in = st.text_input("Competitor's ranking page URL:", placeholder="https://competitor.com/ranking-page")
@@ -533,10 +413,9 @@ with c_btns:
     st.write("")
     run_cmp = st.button("Compare", type="primary", use_container_width=True)
     if st.session_state.cmp_sections:
-        rep_str = report_text(*st.session_state.cmp_urls, st.session_state.cmp_sections)
         st.download_button(
             "Download Report",
-            data=rep_str,
+            data=report_text(*st.session_state.cmp_urls, st.session_state.cmp_sections),
             file_name="competitor-comparison-report.txt",
             mime="text/plain",
             use_container_width=True,
@@ -547,7 +426,7 @@ if run_cmp:
     if not you or not comp:
         st.error("Please enter both URLs.")
     else:
-        fix_url = lambda u: u if u.startswith("http") else "https://" + u
+        fix_url = lambda u: u if u.startswith(("http://", "https://")) else "https://" + u
         you, comp = fix_url(you), fix_url(comp)
         with st.spinner("Reading both pages, please wait..."):
             try:
@@ -562,16 +441,7 @@ if run_cmp:
                 st.error(f"Could not read a page: {e}")
 
 if not st.session_state.cmp_sections:
-    st.markdown(
-        """
-        <div class="cmp-card" style="text-align:center;padding:44px 20px;margin-top:10px;">
-            <span style="font-size:15px;opacity:0.75;font-weight:600;">
-                Enter your page and the competitor page that ranks above you, then click Compare.
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.info("Enter your page and the competitor page that ranks above you, then click Compare.")
 else:
     f1, f2, _ = st.columns([1.4, 1.4, 7.2])
     with f1:
@@ -585,135 +455,48 @@ else:
 
     you_url, comp_url = st.session_state.cmp_urls
     you_site, comp_site = short_site(you_url), short_site(comp_url)
-
-    st.markdown(
-        f"""
-        <div class="cmp-card" style="border-left:6px solid {HEADER_BG};">
-            <div style="font-size:13px;font-weight:700;">YOU ({you_site}): <span style="font-weight:400;opacity:0.85;">{you_url}</span></div>
-            <div style="font-size:13px;font-weight:700;margin-top:4px;">COMPETITOR ({comp_site}): <span style="font-weight:400;opacity:0.85;">{comp_url}</span></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.write(f"**YOU ({you_site}):** {you_url}  |  **COMPETITOR ({comp_site}):** {comp_url}")
 
     for s in st.session_state.cmp_sections:
         if s["kind"] == "hero":
-            pct = s["pct"]
-            color = COL["PASS"][0] if pct >= 80 else COL["WARN"][0] if pct >= 50 else COL["FAIL"][0]
-            deg = 359.9 if pct >= 100 else max(pct, 0) * 3.6
-            chips_html = "".join(
-                f'<span class="cmp-chip" style="background:{light};color:{main};">{n} {label}</span>'
-                for label, n, main, light in s["chips"]
-            )
-            st.markdown(
-                f"""
-                <div class="cmp-hero">
-                    <div class="cmp-ring" style="background:conic-gradient({color} {deg}deg, rgba(128,128,128,0.22) 0deg);">
-                        <div class="cmp-ring-inner">
-                            <div style="font-size:24px;font-weight:800;color:{color};line-height:1.1;">{pct}%</div>
-                            <div style="font-size:11px;opacity:0.7;">match</div>
-                        </div>
-                    </div>
-                    <div style="flex:1;min-width:240px;">
-                        <div style="font-size:11px;font-weight:800;letter-spacing:0.5px;color:{HEADER_BG};">HOW YOUR PAGE COMPARES</div>
-                        <div style="font-size:15px;margin-top:4px;">{s['text']}</div>
-                        <div>{chips_html}</div>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            st.markdown(f"### Match Score: {s['pct']}%")
+            st.write(s["text"])
+            cols = st.columns(len(s["chips"]))
+            for idx, (label, n, main, light) in enumerate(s["chips"]):
+                with cols[idx]:
+                    st.metric(label, n)
 
         elif s["kind"] == "list":
-            accent = s.get("accent", HEADER_BG)
-            items_html = "".join(
-                f'<div class="cmp-list-item">{it if s.get("plain") else "&bull; " + it}</div>'
-                for it in s["items"]
-            )
-            st.markdown(
-                f"""
-                <div class="cmp-card" style="border-left:6px solid {accent};">
-                    <div style="font-size:14px;font-weight:800;color:{accent};">{s['title']}</div>
-                    <div style="font-size:13px;opacity:0.72;margin-bottom:8px;">{s.get('sub', '')}</div>
-                    {items_html}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            with st.container(border=True):
+                st.markdown(f"**{s['title']}**")
+                if s.get("sub"):
+                    st.caption(s["sub"])
+                for it in s["items"]:
+                    st.write(it if s.get("plain") else f"- {it}")
 
         else:
             rows = [r for r in s["rows"] if not st.session_state.only_gaps or r["verdict"] in ("gap", "todo")]
-            st.markdown(
-                f"""
-                <div class="cmp-card" style="border-left:6px solid {s['accent']};margin-bottom:8px;">
-                    <div style="font-size:14px;font-weight:800;color:{s['accent']};">{s['title']}</div>
-                    <div style="font-size:13px;opacity:0.72;">{s['sub']}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            if s.get("note"):
-                st.markdown(f'<div class="cmp-fix" style="margin-bottom:8px;">{s["note"]}</div>', unsafe_allow_html=True)
-            if not rows:
-                st.success("No gaps in this group. Nice.")
-            for r in rows:
-                v = r["verdict"]
-                good, bad, warn = COL["PASS"][0], COL["FAIL"][0], COL["WARN"][0]
-                main = {"gap": bad, "todo": warn}.get(v, good)
-                you_col = bad if v == "gap" else (good if v == "ahead" else "inherit")
-                tag, fg, bg = {
-                    "gap": ("GAP", bad, COL["FAIL"][1]),
-                    "todo": ("TO DO", warn, COL["WARN"][1]),
-                    "ahead": ("AHEAD", good, COL["PASS"][1]),
-                }.get(v, ("OK", good, COL["PASS"][1]))
-
-                c_info, c_you, c_div, c_comp, c_tag = st.columns([4.4, 1.5, 0.15, 1.5, 0.9], vertical_alignment="center")
-                with c_info:
-                    st.markdown(
-                        f"""
-                        <div style="border-left:5px solid {main};padding-left:10px;">
-                            <div style="font-size:14px;font-weight:700;">{r['label']}</div>
-                            <div style="font-size:12px;opacity:0.72;">{r['why']}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                with c_you:
-                    st.markdown(
-                        f"""
-                        <div style="text-align:center;">
-                            <div style="font-size:10px;font-weight:700;opacity:0.65;">YOU</div>
-                            <div style="font-size:11px;font-weight:700;color:{HEADER_BG};">{you_site}</div>
-                            <div style="font-size:16px;font-weight:800;color:{you_col};">{r['you']}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                with c_div:
-                    st.markdown(
-                        '<div style="border-left:1px solid rgba(128,128,128,0.3);height:44px;margin:0 auto;"></div>',
-                        unsafe_allow_html=True,
-                    )
-                with c_comp:
-                    st.markdown(
-                        f"""
-                        <div style="text-align:center;">
-                            <div style="font-size:10px;font-weight:700;opacity:0.65;">COMPETITOR</div>
-                            <div style="font-size:11px;font-weight:700;color:{HEADER_BG};">{comp_site}</div>
-                            <div style="font-size:16px;font-weight:800;">{r['comp']}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                with c_tag:
-                    st.markdown(
-                        f'<div style="text-align:center;"><span class="cmp-badge" style="background:{bg};color:{fg};">{tag}</span></div>',
-                        unsafe_allow_html=True,
-                    )
-                if r["fix"]:
-                    st.markdown(
-                        f'<div class="cmp-fix" style="margin-bottom:10px;"><strong>What to do:</strong> {r["fix"]}</div>',
-                        unsafe_allow_html=True,
-                    )
-                else:
-                    st.markdown('<div style="margin-bottom:8px;"></div>', unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown(f"**{s['title']}**")
+                st.caption(s["sub"])
+                if s.get("note"):
+                    st.warning(s["note"])
+                if not rows:
+                    st.success("No gaps in this group. Nice.")
+                for r in rows:
+                    v = r["verdict"]
+                    tag = {"gap": "GAP", "todo": "TO DO", "ahead": "AHEAD"}.get(v, "OK")
+                    c_a, c_b, c_c, c_d = st.columns([4.5, 1.8, 1.8, 1.2])
+                    with c_a:
+                        st.markdown(f"**{r['label']}**")
+                        st.caption(r["why"])
+                    with c_b:
+                        st.caption(f"YOU ({you_site})")
+                        st.markdown(f"**{r['you']}**")
+                    with c_c:
+                        st.caption(f"COMPETITOR ({comp_site})")
+                        st.markdown(f"**{r['comp']}**")
+                    with c_d:
+                        st.markdown(f"**[{tag}]**")
+                    if r["fix"]:
+                        st.info(f"What to do: {r['fix']}")
