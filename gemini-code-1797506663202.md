@@ -1,0 +1,8 @@
+# Competitor Page Comparison
+
+Compare your web page against a competitor's ranking page and see content, heading, schema, and keyword gaps.
+
+## Run Locally
+```bash
+pip install -r requirements.txt
+streamlit run competitor_app.py
